@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Icon 总览图</title>
+<style>
+  body { margin: 12px; font: 11px/1.2 "Segoe UI", sans-serif; background: #fff; color: #333; }
+  #grid { display: grid; grid-template-columns: repeat(var(--cols, 10), 1fr); gap: 6px; }
+  .it { text-align: center; border: 1px solid #eee; padding: 6px 2px 4px; }
+  .it svg { width: 100%; height: auto; display: block; }
+  .it span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<!-- 画图时用的总览：tools/sheet.html?type=attr&style=minimal&cols=10&from=0&n=60&color=000000&frame= -->
+<div id="grid"></div>
+<script src="../vendor/opentype.min.js"></script>
+<script src="../fonts/fonts-data.js"></script>
+<script src="../js/fonts.js"></script>
+<script src="../js/dsl.js"></script>
+<script src="../js/icons-attr.js"></script>
+<script src="../js/icons-func.js"></script>
+<script src="../js/render.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const type = q.get('type') || 'attr', style = q.get('style') || 'minimal';
+  const from = +(q.get('from') || 0), n = +(q.get('n') || 999);
+  document.getElementById('grid').style.setProperty('--cols', q.get('cols') || 10);
+  const o = { color: '#' + (q.get('color') || '000000'), pad: 3 };
+  if (q.get('frame')) o.frame = q.get('frame');
+  document.getElementById('grid').innerHTML = ICN.ICONS.filter((i) => i.type === type).slice(from, from + n)
+    .map((i) => '<div class="it">' + ICN.render(i, style, o).svg + '<span>' + i.id + '</span></div>').join('');
+</script>
+</body>
+</html>

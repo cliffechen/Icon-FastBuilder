@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon FastBuilder — 保健品 icon 库工作台</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Icon FastBuilder</h1>
+  <div class="seg" id="typeTabs">
+    <button data-type="attr">属性标识</button>
+    <button data-type="func">功能表达</button>
+  </div>
+  <input id="search" class="search" type="search" placeholder="搜索：sugar / 无糖 / 睡眠…">
+  <select id="group"></select>
+  <span class="spacer"></span>
+  <span id="count" class="hint"></span>
+</header>
+
+<main>
+  <section class="library">
+    <div class="bar">
+      <div class="seg" id="styleTabs"></div>
+      <span class="spacer"></span>
+      <span id="checkedInfo" class="hint"></span>
+      <button id="btnCheckAll">全选当前列表</button>
+      <button id="btnCheckNone">取消勾选</button>
+    </div>
+    <div id="gallery" class="gallery"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="card-head">
+        <h2 id="curName">—</h2>
+        <span id="curZh" class="hint"></span>
+      </div>
+      <div id="variants" class="variants"></div>
+      <div id="previewWrap" class="preview-wrap bg-white"><div id="preview"></div></div>
+      <div class="inline-row">
+        <label class="inline">预览背景
+          <select data-set="previewBg">
+            <option value="white">纯白</option>
+            <option value="light">浅色棋盘格</option>
+            <option value="dark">深色棋盘格</option>
+            <option value="black">纯黑</option>
+          </select>
+        </label>
+        <span id="sizeInfo" class="hint"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>外观</h2>
+      <div class="inline-row">
+        <span class="lbl">颜色</span>
+        <span id="swatches" class="swatches"></span>
+        <input type="color" data-set="color" title="自定义颜色">
+        <input id="hex" class="hex" maxlength="7" spellcheck="false" title="色号">
+      </div>
+      <div class="grid2">
+        <label>外框（当前风格）<select id="frame"></select></label>
+        <label>线宽（当前风格）
+          <span class="range-row"><input id="sw" type="range" min="0.75" max="6" step="0.25"><output id="swOut"></output>
+          <button id="swReset" class="mini" title="恢复这个风格的默认线宽和外框">默认</button></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>文字标签</h2>
+        <label class="check"><input type="checkbox" data-set="label" data-type="bool">画进图里</label>
+      </div>
+      <label>标签文字（只改当前 icon，留空 = 用默认英文名）<input id="labelText"></label>
+      <div class="grid2">
+        <label>字体
+          <select data-set="font" id="font"></select>
+        </label>
+        <label>大小写
+          <select data-set="upper">
+            <option value="auto">跟随风格</option>
+            <option value="no">原样</option>
+            <option value="yes">全大写</option>
+          </select>
+        </label>
+      </div>
+      <label id="sealRow">印章下半圈文字（留空 = 三个圆点）<input data-set="sealBottom" placeholder="CERTIFIED / PREMIUM QUALITY"></label>
+    </div>
+
+    <div class="card">
+      <h2>导出</h2>
+      <div class="grid3">
+        <label>尺寸（长边像素）
+          <select data-set="px" data-type="num">
+            <option value="512">512</option>
+            <option value="1024">1024</option>
+            <option value="2048">2048</option>
+            <option value="4096">4096</option>
+          </select>
+        </label>
+        <label>背景
+          <select data-set="bg">
+            <option value="white">白底</option>
+            <option value="transparent">透明</option>
+          </select>
+        </label>
+        <label>留白
+          <select data-set="pad" data-type="num">
+            <option value="0">无</option>
+            <option value="6">标准</option>
+            <option value="12">宽松</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" data-set="square" data-type="bool">正方形画布（带标签时也保持正方形）</label>
+      <div class="btn-row">
+        <button id="btnCopy" class="primary">复制 PNG</button>
+        <button id="btnPNG">下载 PNG</button>
+        <button id="btnSVG">下载 SVG</button>
+      </div>
+      <div class="batch">
+        <label class="inline">批量范围
+          <select data-set="batchStyles">
+            <option value="current">当前风格</option>
+            <option value="all">4 种风格全部</option>
+          </select>
+        </label>
+        <button id="btnZip" class="primary-soft">批量导出 ZIP</button>
+      </div>
+      <p id="batchHint" class="hint"></p>
+    </div>
+  </aside>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="vendor/opentype.min.js"></script>
+<script src="fonts/fonts-data.js"></script>
+<script src="js/fonts.js"></script>
+<script src="js/dsl.js"></script>
+<script src="js/icons-attr.js"></script>
+<script src="js/icons-func.js"></script>
+<script src="js/render.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
