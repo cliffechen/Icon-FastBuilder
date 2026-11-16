@@ -9,10 +9,7 @@
 <body>
 <header class="top">
   <h1>Icon FastBuilder</h1>
-  <div class="seg" id="typeTabs">
-    <button data-type="attr">属性标识</button>
-    <button data-type="func">功能表达</button>
-  </div>
+  <div class="seg" id="typeTabs"></div>
   <input id="search" class="search" type="search" placeholder="搜索：sugar / 无糖 / 睡眠…">
   <select id="group"></select>
   <span class="spacer"></span>
@@ -61,7 +58,15 @@
         <input id="hex" class="hex" maxlength="7" spellcheck="false" title="色号">
       </div>
       <div class="grid2">
+        <label>图形（当前风格）
+          <select id="glyph">
+            <option value="fig">具象</option>
+            <option value="abs">抽象</option>
+          </select>
+        </label>
         <label>外框（当前风格）<select id="frame"></select></label>
+      </div>
+      <div class="grid2 one">
         <label>线宽（当前风格）
           <span class="range-row"><input id="sw" type="range" min="0.75" max="6" step="0.25"><output id="swOut"></output>
           <button id="swReset" class="mini" title="恢复这个风格的默认线宽和外框">默认</button></span>
@@ -105,6 +110,7 @@
           <select data-set="bg">
             <option value="white">白底</option>
             <option value="transparent">透明</option>
+            <option value="custom">自定义底色</option>
           </select>
         </label>
         <label>留白
@@ -115,6 +121,7 @@
           </select>
         </label>
       </div>
+      <label class="inline" id="bgColorRow" style="margin-bottom:8px">底色 <input type="color" data-set="bgColor"></label>
       <label class="check"><input type="checkbox" data-set="square" data-type="bool">正方形画布（带标签时也保持正方形）</label>
       <div class="btn-row">
         <button id="btnCopy" class="primary">复制 PNG</button>
@@ -125,7 +132,7 @@
         <label class="inline">批量范围
           <select data-set="batchStyles">
             <option value="current">当前风格</option>
-            <option value="all">4 种风格全部</option>
+            <option value="all">全部风格</option>
           </select>
         </label>
         <button id="btnZip" class="primary-soft">批量导出 ZIP</button>
@@ -143,6 +150,9 @@
 <script src="js/dsl.js"></script>
 <script src="js/icons-attr.js"></script>
 <script src="js/icons-func.js"></script>
+<script src="js/icons-organ.js"></script>
+<script src="js/icons-form.js"></script>
+<script src="js/icons-use.js"></script>
 <script src="js/render.js"></script>
 <script src="js/zip.js"></script>
 <script src="js/export.js"></script>

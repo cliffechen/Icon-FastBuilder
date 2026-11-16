@@ -11,8 +11,8 @@
   const DEFAULTS = {
     type: 'attr', group: 'all', q: '', style: 'minimal', active: null,
     color: '#000000', label: true, font: 'auto', upper: 'auto', sealBottom: '',
-    px: 1024, bg: 'white', pad: 6, square: true, previewBg: 'white', batchStyles: 'current',
-    perStyle: {},   // 风格 id -> { sw, frame }
+    px: 1024, bg: 'white', bgColor: '#2f2f2f', pad: 6, square: true, previewBg: 'white', batchStyles: 'current',
+    perStyle: {},   // 风格 id -> { sw, frame, glyph }
     labels: {},     // icon id -> 自定义标签文字
   };
   let state = Object.assign({}, DEFAULTS);
@@ -37,22 +37,21 @@
   const byId = (id) => ICN.ICONS.find((i) => i.id === id);
   function styleOpt(styleId) {
     const st = ICN.getStyle(styleId), o = state.perStyle[styleId] || {};
-    return { sw: o.sw || st.sw, frame: ICN.FRAMES[o.frame] ? o.frame : st.frame };
+    return { sw: o.sw || st.sw, frame: ICN.FRAMES[o.frame] ? o.frame : st.frame, glyph: o.glyph || st.glyph };
   }
   // 渲染选项。full=true 用于预览和导出（带标签、留白、底色）
   function opts(icon, styleId, full) {
     const so = styleOpt(styleId);
-    const o = { color: state.color, sw: so.sw, frame: so.frame, labelText: state.labels[icon.id] || '', sealBottom: state.sealBottom };
+    const o = { color: state.color, sw: so.sw, frame: so.frame, glyph: so.glyph, labelText: state.labels[icon.id] || '', sealBottom: state.sealBottom };
     if (!full) return Object.assign(o, { pad: 3 });
     return Object.assign(o, {
       label: state.label, font: state.font, upper: state.upper === 'auto' ? 'auto' : state.upper === 'yes',
       pad: state.pad, square: state.square,
     });
   }
+  const bgFill = () => (state.bg === 'white' ? '#ffffff' : state.bg === 'custom' ? state.bgColor : null);
   function exportRender(icon, styleId) {
-    return ICN.render(icon, styleId, Object.assign(opts(icon, styleId, true), {
-      px: state.px, bg: state.bg === 'white' ? '#ffffff' : null,
-    }));
+    return ICN.render(icon, styleId, Object.assign(opts(icon, styleId, true), { px: state.px, bg: bgFill() }));
   }
 
   function filtered() {
@@ -82,12 +81,15 @@
     const gal = $('#gallery');
     gal.innerHTML = html || '<div class="empty">没有匹配的 icon</div>';
     gal.classList.toggle('picking', checked.size > 0);
-    $('#count').textContent = '共 ' + ICN.ICONS.length + ' 个 icon × 4 种风格，当前列表 ' + list.length + ' 个';
+    // 颜色很浅（比如白色）时画廊换深色底，不然看不见
+    const n = parseInt(state.color.slice(1), 16);
+    gal.classList.toggle('dark', (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 200);
+    $('#count').textContent = '共 ' + ICN.ICONS.length + ' 个 icon × ' + ICN.STYLES.length + ' 种风格，当前列表 ' + list.length + ' 个';
     renderBatchInfo();
   }
   function renderBatchInfo() {
     const n = checked.size || filtered().length;
-    const k = state.batchStyles === 'all' ? 4 : 1;
+    const k = state.batchStyles === 'all' ? ICN.STYLES.length : 1;
     $('#checkedInfo').textContent = checked.size ? '已勾选 ' + checked.size + ' 个' : '';
     $('#batchHint').textContent = (checked.size ? '导出已勾选的 ' + n + ' 个' : '未勾选时导出当前列表全部 ' + n + ' 个') + '，共 ' + n * k + ' 张 PNG';
   }
@@ -101,7 +103,7 @@
     $('#variants').innerHTML = ICN.STYLES.map((st) =>
       '<button data-style="' + st.id + '"' + (st.id === state.style ? ' class="on"' : '') + '><span class="art">' +
       ICN.render(icon, st.id, opts(icon, st.id, false)).svg + '</span>' + st.name + '</button>').join('');
-    const r = ICN.render(icon, state.style, opts(icon, state.style, true));
+    const r = ICN.render(icon, state.style, Object.assign(opts(icon, state.style, true), { bg: state.bg === 'custom' ? state.bgColor : null }));
     $('#preview').innerHTML = r.svg;
     $('#previewWrap').className = 'preview-wrap bg-' + state.previewBg;
     const k = state.px / Math.max(r.w, r.h);
@@ -109,6 +111,8 @@
 
     const so = styleOpt(state.style);
     $('#frame').value = so.frame;
+    $('#glyph').value = so.glyph;
+    $('#bgColorRow').hidden = state.bg !== 'custom';
     $('#sw').value = so.sw;
     $('#swOut').textContent = so.sw;
     $('#sealRow').hidden = so.frame !== 'seal';
@@ -139,6 +143,8 @@
   }
 
   // ---------- 初始化控件 ----------
+  if (!ICN.TYPES.some((t) => t.id === state.type)) state.type = 'attr';
+  $('#typeTabs').innerHTML = ICN.TYPES.map((t) => '<button data-type="' + t.id + '">' + t.name + '</button>').join('');
   $('#styleTabs').innerHTML = ICN.STYLES.map((s) => '<button data-style="' + s.id + '">' + s.name + '</button>').join('');
   $('#frame').innerHTML = Object.keys(ICN.FRAMES).map((id) => '<option value="' + id + '">' + ICN.FRAMES[id].name + '</option>').join('');
   $('#font').innerHTML = '<option value="auto">跟随风格</option>' + ICN.FONTS.map((f) => '<option value="' + f.id + '">' + f.name + '</option>').join('');
@@ -213,6 +219,7 @@
     refresh();
   }
   $('#frame').addEventListener('change', (e) => setStyleOpt('frame', e.target.value));
+  $('#glyph').addEventListener('change', (e) => setStyleOpt('glyph', e.target.value));
   $('#sw').addEventListener('input', (e) => setStyleOpt('sw', +e.target.value));
   $('#swReset').addEventListener('click', () => { delete state.perStyle[state.style]; refresh(); });
   $('#labelText').addEventListener('input', (e) => {

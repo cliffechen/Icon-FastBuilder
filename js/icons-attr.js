@@ -9,7 +9,6 @@
     { id: 'free', name: '不含 / Free From' },
     { id: 'diet', name: '饮食适配' },
     { id: 'quality', name: '品质与认证' },
-    { id: 'form', name: '剂型与用法' },
   ];
 
   // 共用图形
@@ -173,41 +172,5 @@
     { id: 'money-back-guarantee', g: 'quality', en: 'Money-Back Guarantee', zh: '退款保证', k: 'satisfaction shield 盾',
       fig: shield(24, 24, 1.1) + S.check(24, 23, 1),
       abs: shield(24, 24, 1.1) },
-
-    // ---------- 剂型与用法 ----------
-    { id: 'capsule', g: 'form', en: 'Capsules', zh: '胶囊',
-      fig: rot(-45, rc(6, 16.5, 36, 15, 7.5) + l(24, 16.5, 24, 31.5)),
-      abs: rc(5, 15, 38, 18, 9) + l(24, 15, 24, 33) },
-    { id: 'softgel', g: 'form', en: 'Softgels', zh: '软胶囊',
-      fig: rot(-30, el(24, 24, 18, 10.5) + p('M12 21A13 6.5 0 0 1 24 17')),
-      abs: el(24, 24, 18, 12) + el(24, 24, 8, 3.5) },
-    { id: 'gummy', g: 'form', en: 'Gummies', zh: '软糖', k: 'bear 小熊',
-      fig: c(24, 15, 8) + c(16.5, 8.5, 3) + c(31.5, 8.5, 3) + p('M16 21.5C11 26 12 39 17 42.5H31C36 39 37 26 32 21.5') +
-        dot(21, 14, 1.2) + dot(27, 14, 1.2) + el(24, 32.5, 4.5, 5.5),
-      abs: c(16.5, 16.5, 7.5) + c(31.5, 16.5, 7.5) + c(16.5, 31.5, 7.5) + c(31.5, 31.5, 7.5) },
-    { id: 'tablet', g: 'form', en: 'Tablets', zh: '片剂',
-      fig: el(24, 19, 17, 8.5) + p('M7 19V28A17 8.5 0 0 0 41 28V19') + l(15, 19, 33, 19),
-      abs: c(24, 24, 16.5) + l(7.5, 24, 40.5, 24) },
-    { id: 'powder', g: 'form', en: 'Powder', zh: '粉剂', k: 'scoop 勺',
-      fig: p('M6 20H27V31A6 6 0 0 1 21 37H12A6 6 0 0 1 6 31Z') + l(27, 24.5, 43, 24.5) + p('M8.5 20C10 12.5 23 12.5 24.5 20'),
-      abs: dot(24, 11, 3) + dot(17.5, 23, 3) + dot(30.5, 23, 3) + dot(11, 35, 3) + dot(24, 35, 3) + dot(37, 35, 3) },
-    { id: 'liquid', g: 'form', en: 'Liquid Drops', zh: '滴剂 / 液体', k: 'dropper 滴管',
-      fig: rc(19.5, 4, 9, 11, 4) + l(16, 15, 32, 15) + p('M19.5 15V29L24 35.5L28.5 29V15') + l(19.5, 24, 28.5, 24) + dot(24, 41.5, 1.8),
-      abs: drop(24, 5, 13.5) },
-    { id: 'easy-to-swallow', g: 'form', en: 'Easy to Swallow', zh: '易吞咽',
-      fig: rc(13, 5, 22, 11, 5.5) + l(24, 5, 24, 16) + arrow(24, 22, 24, 41, 5) + p('M13 24C13 32 16.5 36 16.5 43') + p('M35 24C35 32 31.5 36 31.5 43'),
-      abs: p('M10 9L24 22L38 9') + p('M10 25L24 38L38 25') },
-    { id: 'fast-acting', g: 'form', en: 'Fast Acting', zh: '快速起效', k: 'stopwatch 秒表 quick',
-      fig: c(24, 27, 14.5) + l(24, 12.5, 24, 7) + l(19.5, 6, 28.5, 6) + l(24, 27, 30.5, 20.5) + l(35.5, 14.5, 38, 12),
-      abs: p('M8 10L22 24L8 38') + p('M25 10L39 24L25 38') },
-    { id: 'time-release', g: 'form', en: 'Time Release', zh: '缓释', k: 'clock 钟 extended sustained',
-      fig: c(24, 24, 17) + p('M24 12.5V24L32 28.5'),
-      abs: c(8.5, 24, 3.5) + c(20.5, 24, 5.5) + c(36, 24, 8) },
-    { id: 'once-daily', g: 'form', en: 'Once Daily', zh: '每日一次', k: 'one a day 1',
-      fig: S.calendar + txt('1', 24, 30.5, 13),
-      abs: c(24, 24, 17) + l(24, 14, 24, 34) },
-    { id: 'day-supply', g: 'form', en: '30-Day Supply', zh: '30 天用量', k: 'servings 份 60 90',
-      fig: S.calendar + txt('30', 24, 30.5, 13),
-      abs: rc(8, 9, 32, 31) + l(8, 21, 40, 21) },
   ]);
 })();

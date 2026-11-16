@@ -104,6 +104,22 @@
     return g.pf(ICN.textPath(font, s, cx - w / 2, cy + (ICN.capHeight(font) * size) / 2, size, 0.02));
   };
 
+  // icon 大类（顶栏的切换按钮）
+  ICN.TYPES = [
+    { id: 'attr', name: '属性标识' },
+    { id: 'func', name: '功能表达' },
+    { id: 'organ', name: '人体器官' },
+    { id: 'form', name: '产品形态' },
+    { id: 'use', name: '服用建议' },
+  ];
+  ICN.GROUPS = {};
+  // 复用已有 icon 的图形：ICN.ref('sleep', 'fig')
+  ICN.ref = (id, set) => {
+    const it = ICN.ICONS.find((i) => i.id === id);
+    if (!it) throw new Error('找不到 icon: ' + id);
+    return it[set || 'fig'];
+  };
+
   ICN.ICONS = [];
   ICN.addIcons = function (type, list) {
     list.forEach((it) => { it.type = type; ICN.ICONS.push(it); });

@@ -70,6 +70,9 @@ button.mini { padding: 2px 7px; font-size: 12px; }
 .grid2, .grid3 { display: grid; gap: 10px; }
 .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid2.one { grid-template-columns: minmax(0, 1fr); }
+.seg { flex-wrap: nowrap; }
+.top { flex-wrap: wrap; }
 .card > .card-head ~ label, .card label { min-width: 0; }
 .panel .card { flex: none; }
 .inline-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -114,10 +117,10 @@ button.mini { padding: 2px 7px; font-size: 12px; }
 .empty { grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--muted); }
 
 /* 右侧 */
-.variants { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-.variants button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 6px; font-size: 12px; }
+.variants { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.variants button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 6px; font-size: 11px; }
 .variants button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.variants .art { width: 48px; height: 48px; line-height: 0; }
+.variants .art { width: 42px; height: 42px; line-height: 0; }
 .variants .art svg { width: 100%; height: 100%; }
 .preview-wrap {
   height: 250px; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
@@ -144,3 +147,11 @@ button.mini { padding: 2px 7px; font-size: 12px; }
   .panel { overflow: visible; }
   .top { flex-wrap: wrap; }
 }
+
+/* 浅色 icon 时的深色画廊 */
+.gallery.dark { background: #2b2d31; border-color: #2b2d31; }
+.gallery.dark h3 { color: #a9aeb8; border-color: #44474d; }
+.gallery.dark .cell { background: transparent; color: #e6e8ec; }
+.gallery.dark .cell .zh { color: #a9aeb8; }
+.gallery.dark .cell:hover { background: #36393f; border-color: #44474d; }
+.gallery.dark .cell.on { background: #3a4a70; border-color: #7aa0ff; }

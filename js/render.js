@@ -10,6 +10,8 @@
       font: 'inter-400', upper: false, size: 6.2, ls: 0 },
     { id: 'formal', name: '正式', glyph: 'fig', sw: 2, cap: 'round', join: 'round', frame: 'disc',
       font: 'archivo-narrow-700', upper: true, size: 6.4, ls: 0.07, rule: true },
+    { id: 'round', name: '圆润粗线', glyph: 'abs', sw: 2.6, cap: 'round', join: 'round', frame: 'none',
+      font: 'inter-700', upper: true, size: 5.6, ls: 0.06 },
     { id: 'abstract', name: '抽象', glyph: 'abs', sw: 1.25, cap: 'round', join: 'round', frame: 'none',
       font: 'inter-400', upper: false, size: 6.2, ls: 0 },
     { id: 'bold', name: '加粗抽象', glyph: 'abs', sw: 4, cap: 'butt', join: 'miter', frame: 'none',
@@ -48,7 +50,7 @@
     const fr = ICN.FRAMES[frameId];
     const sw = o.sw || st.sw;
     const color = o.color || '#000000';
-    const markup = icon[st.glyph] || icon.fig || '';
+    const markup = icon[o.glyph === 'fig' || o.glyph === 'abs' ? o.glyph : st.glyph] || icon.fig || '';
     const fsw = Math.min(sw, 5);              // 外框线宽
     const gsw = sw * fr.scale;                // 图形线条的实际粗细
     let half = fr.slash;
