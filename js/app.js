@@ -12,7 +12,7 @@
     type: 'attr', group: 'all', q: '', style: 'minimal', active: null,
     color: '#000000', label: true, font: 'auto', upper: 'auto', sealBottom: '',
     px: 1024, bg: 'white', bgColor: '#2f2f2f', pad: 6, square: true, previewBg: 'white', batchStyles: 'current',
-    ringTop: '', ringBottom: '', ringMid: '', ringIcon: '',   // 环绕文字
+    ringTop: '', ringBottom: '', ringMid: '', ringIcon: '', ringScale: 1,   // 环绕文字
     perStyle: {},   // 风格 id -> { sw, frame, glyph }
     labels: {},     // icon id -> 自定义标签文字
   };
@@ -44,7 +44,7 @@
   function opts(icon, styleId, full) {
     const so = styleOpt(styleId);
     const o = { color: state.color, sw: so.sw, frame: so.frame, glyph: so.glyph, labelText: state.labels[icon.id] || '', sealBottom: state.sealBottom,
-      ringTop: state.ringTop.trim(), ringBottom: state.ringBottom.trim(), ringMid: state.ringMid.trim(), ringIcon: state.ringIcon,
+      ringTop: state.ringTop.trim(), ringBottom: state.ringBottom.trim(), ringMid: state.ringMid.trim(), ringIcon: state.ringIcon, ringScale: state.ringScale,
       font: state.font, upper: state.upper === 'auto' ? 'auto' : state.upper === 'yes' };
     if (!full) return Object.assign(o, { pad: 3 });
     return Object.assign(o, {
@@ -123,6 +123,7 @@
     $('#sealRow').hidden = !!ring || so.frame !== 'seal';
     $('#frameRow').hidden = $('#labelCheck').hidden = $('#labelTextRow').hidden = !!ring;
     $('#ringRows').hidden = !ring;
+    $('#ringScaleOut').textContent = Math.round(state.ringScale * 100) + '%';
     $('#textTitle').textContent = ring ? '环绕文字' : '文字标签';
     if (ring) {
       const def = icon.def || {};
@@ -242,6 +243,7 @@
   $('#frame').addEventListener('change', (e) => setStyleOpt('frame', e.target.value));
   $('#glyph').addEventListener('change', (e) => setStyleOpt('glyph', e.target.value));
   $('#sw').addEventListener('input', (e) => setStyleOpt('sw', +e.target.value));
+  $('#ringScaleReset').addEventListener('click', () => { state.ringScale = 1; $('[data-set="ringScale"]').value = 1; refresh(); });
   $('#swReset').addEventListener('click', () => { delete state.perStyle[state.style]; refresh(); });
   $('#labelText').addEventListener('input', (e) => {
     const v = e.target.value.trim();

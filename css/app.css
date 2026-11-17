@@ -156,3 +156,4 @@ button.mini { padding: 2px 7px; font-size: 12px; }
 .gallery.dark .cell .zh { color: #a9aeb8; }
 .gallery.dark .cell:hover { background: #36393f; border-color: #44474d; }
 .gallery.dark .cell.on { background: #3a4a70; border-color: #7aa0ff; }
+#ringScaleOut { width: 40px; }

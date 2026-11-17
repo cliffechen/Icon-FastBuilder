@@ -84,6 +84,10 @@
         <p class="hint ring-tip">填了上圈或下圈，所有环绕模板都换成你的文字；两个都空 = 显示模板示例</p>
         <label>上圈文字<input data-set="ringTop" spellcheck="false"></label>
         <label>下圈文字（留空 = 只排上圈）<input data-set="ringBottom" spellcheck="false"></label>
+        <label>文字大小（文字太长时会自动缩小，放不大）
+          <span class="range-row"><input data-set="ringScale" data-type="num" type="range" min="0.6" max="1.5" step="0.05"><output id="ringScaleOut"></output>
+          <button id="ringScaleReset" class="mini">默认</button></span>
+        </label>
         <label id="ringMidRow">中心大字<input data-set="ringMid" spellcheck="false"></label>
         <label id="ringIconRow">中心图标（可选库里任意 icon）<select data-set="ringIcon" id="ringIcon"></select></label>
       </div>

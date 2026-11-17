@@ -127,7 +127,7 @@
   }
   const advSum = (font, s, size) => font.stringToGlyphs(s).reduce((a, g) => a + (g.advanceWidth || 0), 0) * size / font.unitsPerEm;
 
-  // o: ringTop / ringBottom / ringMid / ringIcon（'' = 模板默认，'none' = 不要图标）
+  // o: ringTop / ringBottom / ringMid / ringIcon（'' = 模板默认，'none' = 不要图标）/ ringScale（文字大小倍数）
   function drawRing(tpl, st, o) {
     const L = tpl.ring, def = tpl.def || {};
     const paint = L === 'disc' ? '#000' : o.color || '#000000';
@@ -143,11 +143,15 @@
     const capK = ICN.capHeight(font), ls = 0.14;
     let R = border || L === 'disc' ? 25.4 : 27, size = 5.4;
     if (L === 'double') { R = 25.8; size = 5; }
+    // 字号缩放：字母外沿贴着原位置不动，字变大就往圆心方向长
+    const edge = R + (capK * size) / 2, inner0 = R - (capK * size) / 2;
+    const place = (sz) => edge - (capK * sz) / 2;
+    size *= Math.min(1.6, Math.max(0.5, o.ringScale || 1));
+    R = place(size);
     let out = '';
     const ring = (r, w) => '<circle cx="32" cy="32" r="' + f(r) + '" fill="none" stroke="' + paint + '" stroke-width="' + f(w) + '"/>';
     if (border) out += ring(32 - lw / 2, lw);
     if (L === 'disc') out += ring(29.6, Math.max(0.5, lw * 0.6));
-    if (L === 'double') out += ring(R - size * capK / 2 - 2.6, lw * 0.75);
 
     let cap;
     if (L === 'full') {
@@ -161,8 +165,8 @@
         const n = font.stringToGlyphs(s).length;
         let sz = size;
         const need = advSum(font, s, sz) + 0.06 * sz * n;
-        if (need > circ) sz *= circ / need;
-        const lsFull = (circ - advSum(font, s, sz)) / (sz * n);
+        if (need > circ) { sz *= circ / need; R = place(sz); }
+        const lsFull = (2 * Math.PI * R - advSum(font, s, sz)) / (sz * n);
         cap = capK * sz;
         out += '<g fill="' + paint + '">' + ICN.arcText(font, s, 32, 32, R - cap / 2, R, sz, lsFull, false) + '</g>';
         out += ring(R - cap / 2 - 2.4, lw * 0.75);
@@ -171,6 +175,7 @@
       const maxArc = R * (Math.PI - (split ? 0.62 : 0.56));
       let sz = size;
       [top, bottom].forEach((s) => { const w = ICN.measure(font, s, sz, ls); if (w > maxArc) sz *= maxArc / w; });
+      R = place(sz);
       cap = capK * sz;
       out += '<g fill="' + paint + '"' + (split ? ' transform="rotate(-30 32 32)"' : '') + '>' +
         ICN.arcText(font, top, 32, 32, R - cap / 2, R, sz, ls, false) +
@@ -187,6 +192,8 @@
       }
     }
 
+    if (L === 'double') out += ring(R - cap / 2 - 2.6, lw * 0.75);
+    const room = Math.min(1, (R - cap / 2) / inner0);       // 字变大后中心区域变小，图标跟着缩
     if (L === 'center') {
       if (mid) {
         const maxW = 2 * (R - cap / 2 - 4) * 0.82;
@@ -198,7 +205,7 @@
       }
     } else if (!split) {
       const icon = o.ringIcon === 'none' ? null : ICN.ICONS.find((i) => i.id === (o.ringIcon || tpl.center) && !i.ring);
-      const scale = { icon: 0.72, border: 0.66, double: 0.54, full: 0.6, disc: 0.64 }[L] || 0.66;
+      const scale = ({ icon: 0.72, border: 0.66, double: 0.54, full: 0.6, disc: 0.64 }[L] || 0.66) * room;
       out += centerGlyph(icon, st, o, scale, paint, L === 'disc');
     }
 
