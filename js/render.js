@@ -109,6 +109,106 @@
     return out;
   }
 
+
+  // ---------- 环绕文字 ----------
+  // 中心图形（可带“不含”斜线）；knock=true 时画成黑色，供 mask 镂空
+  function centerGlyph(icon, st, o, scale, paint, knock) {
+    if (!icon) return '';
+    const markup = icon[o.glyph === 'fig' || o.glyph === 'abs' ? o.glyph : st.glyph] || icon.fig || '';
+    const sw = o.sw || st.sw, gsw = sw * scale;
+    const gl = glyph(markup, paint, sw, st, 32, scale);
+    if (!icon.no) return gl;
+    const sd = slashD(32, 22.3 * scale);
+    const gapW = gsw + 2 * Math.max(1.4, gsw * 0.45);
+    if (knock) return gl + stroke(sd, '#fff', gapW, 'butt') + stroke(sd, '#000', gsw, st.cap);
+    const id = 'm' + ++uid;
+    return '<mask id="' + id + '"' + MASK_BOX + '>' + WHITE + stroke(sd, '#000', gapW, 'butt') + '</mask>' +
+      '<g mask="url(#' + id + ')">' + gl + '</g>' + stroke(sd, paint, gsw, st.cap);
+  }
+  const advSum = (font, s, size) => font.stringToGlyphs(s).reduce((a, g) => a + (g.advanceWidth || 0), 0) * size / font.unitsPerEm;
+
+  // o: ringTop / ringBottom / ringMid / ringIcon（'' = 模板默认，'none' = 不要图标）
+  function drawRing(tpl, st, o) {
+    const L = tpl.ring, def = tpl.def || {};
+    const paint = L === 'disc' ? '#000' : o.color || '#000000';
+    const sw = o.sw || st.sw;
+    const lw = Math.max(0.6, Math.min(sw, 5) * 0.7);            // 圆圈和分隔线的粗细
+    const font = ICN.getFont(o.font && o.font !== 'auto' ? o.font : st.font);
+    const user = !!(o.ringTop || o.ringBottom);
+    let top = (user ? o.ringTop : def.top) || '', bottom = (user ? o.ringBottom : def.bottom) || '';
+    let mid = o.ringMid || def.mid || '';
+    if (o.upper !== false) { top = top.toUpperCase(); bottom = bottom.toUpperCase(); mid = mid.toUpperCase(); }
+    const border = L === 'border' || L === 'double' || L === 'split-border';
+    const split = L === 'split' || L === 'split-border';
+    const capK = ICN.capHeight(font), ls = 0.14;
+    let R = border || L === 'disc' ? 25.4 : 27, size = 5.4;
+    if (L === 'double') { R = 25.8; size = 5; }
+    let out = '';
+    const ring = (r, w) => '<circle cx="32" cy="32" r="' + f(r) + '" fill="none" stroke="' + paint + '" stroke-width="' + f(w) + '"/>';
+    if (border) out += ring(32 - lw / 2, lw);
+    if (L === 'disc') out += ring(29.6, Math.max(0.5, lw * 0.6));
+    if (L === 'double') out += ring(R - size * capK / 2 - 2.6, lw * 0.75);
+
+    let cap;
+    if (L === 'full') {
+      // 整圈连续文字：上下两段用圆点隔开，太短就重复，字距自动撑满一圈
+      const parts = [top, bottom].filter(Boolean);
+      if (parts.length) {
+        const unit = parts.join(' • ') + ' • ';
+        const circ = 2 * Math.PI * R;
+        const k = Math.max(1, Math.floor(circ / (ICN.measure(font, unit, size, 0.1) * 1.1)));
+        const s = unit.repeat(k).replace(/ $/, '');
+        const n = font.stringToGlyphs(s).length;
+        let sz = size;
+        const need = advSum(font, s, sz) + 0.06 * sz * n;
+        if (need > circ) sz *= circ / need;
+        const lsFull = (circ - advSum(font, s, sz)) / (sz * n);
+        cap = capK * sz;
+        out += '<g fill="' + paint + '">' + ICN.arcText(font, s, 32, 32, R - cap / 2, R, sz, lsFull, false) + '</g>';
+        out += ring(R - cap / 2 - 2.4, lw * 0.75);
+      } else cap = capK * size;
+    } else {
+      const maxArc = R * (Math.PI - (split ? 0.62 : 0.56));
+      let sz = size;
+      [top, bottom].forEach((s) => { const w = ICN.measure(font, s, sz, ls); if (w > maxArc) sz *= maxArc / w; });
+      cap = capK * sz;
+      out += '<g fill="' + paint + '"' + (split ? ' transform="rotate(-30 32 32)"' : '') + '>' +
+        ICN.arcText(font, top, 32, 32, R - cap / 2, R, sz, ls, false) +
+        ICN.arcText(font, bottom, 32, 32, R + cap / 2, R, sz, ls, true);
+      if (!split && top && bottom) {
+        const dr = Math.max(0.8, sz * 0.16);
+        out += '<circle cx="' + f(32 - R) + '" cy="32" r="' + f(dr) + '"/><circle cx="' + f(32 + R) + '" cy="32" r="' + f(dr) + '"/>';
+      }
+      out += '</g>';
+      if (split) {
+        const h = border ? 32 - lw : R + cap / 2 + 1.5;
+        out += '<path d="M' + f(32 - h) + ' 32H' + f(32 + h) + '" transform="rotate(-30 32 32)" fill="none" stroke="' + paint +
+          '" stroke-width="' + f(lw) + '" stroke-linecap="' + st.cap + '"/>';
+      }
+    }
+
+    if (L === 'center') {
+      if (mid) {
+        const maxW = 2 * (R - cap / 2 - 4) * 0.82;
+        let ms = 14;
+        const w0 = ICN.measure(font, mid, ms, 0.02);
+        if (w0 > maxW) ms *= maxW / w0;
+        const w = ICN.measure(font, mid, ms, 0.02);
+        out += '<path fill="' + paint + '" d="' + ICN.textPath(font, mid, 32 - w / 2, 32 + (capK * ms) / 2, ms, 0.02) + '"/>';
+      }
+    } else if (!split) {
+      const icon = o.ringIcon === 'none' ? null : ICN.ICONS.find((i) => i.id === (o.ringIcon || tpl.center) && !i.ring);
+      const scale = { icon: 0.72, border: 0.66, double: 0.54, full: 0.6, disc: 0.64 }[L] || 0.66;
+      out += centerGlyph(icon, st, o, scale, paint, L === 'disc');
+    }
+
+    if (L === 'disc') {
+      const id = 'm' + ++uid;
+      return '<mask id="' + id + '"' + MASK_BOX + '>' + WHITE + out + '</mask><circle cx="32" cy="32" r="32" fill="' + (o.color || '#000000') + '" mask="url(#' + id + ')"/>';
+    }
+    return out;
+  }
+
   function wrap(font, text, size, ls, maxW) {
     const words = text.split(/\s+/).filter(Boolean);
     const lines = [];
@@ -127,10 +227,10 @@
     const st = ICN.getStyle(styleId);
     const color = o.color || '#000000';
     const pad = o.pad == null ? 6 : o.pad;
-    let body = drawArt(icon, st, o);
+    let body = icon.ring ? drawRing(icon, st, o) : drawArt(icon, st, o);
     let contentW = 64, contentH = 64, labelSvg = '';
 
-    if (o.label) {
+    if (o.label && !icon.ring) {
       const font = ICN.getFont(o.font && o.font !== 'auto' ? o.font : st.font);
       const upper = o.upper == null || o.upper === 'auto' ? st.upper : o.upper;
       let text = o.labelText || icon.en;

@@ -64,7 +64,7 @@
             <option value="abs">抽象</option>
           </select>
         </label>
-        <label>外框（当前风格）<select id="frame"></select></label>
+        <label id="frameRow">外框（当前风格）<select id="frame"></select></label>
       </div>
       <div class="grid2 one">
         <label>线宽（当前风格）
@@ -76,10 +76,17 @@
 
     <div class="card">
       <div class="card-head">
-        <h2>文字标签</h2>
-        <label class="check"><input type="checkbox" data-set="label" data-type="bool">画进图里</label>
+        <h2 id="textTitle">文字标签</h2>
+        <label class="check" id="labelCheck"><input type="checkbox" data-set="label" data-type="bool">画进图里</label>
       </div>
-      <label>标签文字（只改当前 icon，留空 = 用默认英文名）<input id="labelText"></label>
+      <label id="labelTextRow">标签文字（只改当前 icon，留空 = 用默认英文名）<input id="labelText"></label>
+      <div id="ringRows">
+        <p class="hint ring-tip">填了上圈或下圈，所有环绕模板都换成你的文字；两个都空 = 显示模板示例</p>
+        <label>上圈文字<input data-set="ringTop" spellcheck="false"></label>
+        <label>下圈文字（留空 = 只排上圈）<input data-set="ringBottom" spellcheck="false"></label>
+        <label id="ringMidRow">中心大字<input data-set="ringMid" spellcheck="false"></label>
+        <label id="ringIconRow">中心图标（可选库里任意 icon）<select data-set="ringIcon" id="ringIcon"></select></label>
+      </div>
       <div class="grid2">
         <label>字体
           <select data-set="font" id="font"></select>
@@ -153,6 +160,7 @@
 <script src="js/icons-organ.js"></script>
 <script src="js/icons-form.js"></script>
 <script src="js/icons-use.js"></script>
+<script src="js/icons-ring.js"></script>
 <script src="js/render.js"></script>
 <script src="js/zip.js"></script>
 <script src="js/export.js"></script>

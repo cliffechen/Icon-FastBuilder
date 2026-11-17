@@ -12,6 +12,7 @@
     type: 'attr', group: 'all', q: '', style: 'minimal', active: null,
     color: '#000000', label: true, font: 'auto', upper: 'auto', sealBottom: '',
     px: 1024, bg: 'white', bgColor: '#2f2f2f', pad: 6, square: true, previewBg: 'white', batchStyles: 'current',
+    ringTop: '', ringBottom: '', ringMid: '', ringIcon: '',   // 环绕文字
     perStyle: {},   // 风格 id -> { sw, frame, glyph }
     labels: {},     // icon id -> 自定义标签文字
   };
@@ -42,10 +43,12 @@
   // 渲染选项。full=true 用于预览和导出（带标签、留白、底色）
   function opts(icon, styleId, full) {
     const so = styleOpt(styleId);
-    const o = { color: state.color, sw: so.sw, frame: so.frame, glyph: so.glyph, labelText: state.labels[icon.id] || '', sealBottom: state.sealBottom };
+    const o = { color: state.color, sw: so.sw, frame: so.frame, glyph: so.glyph, labelText: state.labels[icon.id] || '', sealBottom: state.sealBottom,
+      ringTop: state.ringTop.trim(), ringBottom: state.ringBottom.trim(), ringMid: state.ringMid.trim(), ringIcon: state.ringIcon,
+      font: state.font, upper: state.upper === 'auto' ? 'auto' : state.upper === 'yes' };
     if (!full) return Object.assign(o, { pad: 3 });
     return Object.assign(o, {
-      label: state.label, font: state.font, upper: state.upper === 'auto' ? 'auto' : state.upper === 'yes',
+      label: state.label,
       pad: state.pad, square: state.square,
     });
   }
@@ -84,7 +87,8 @@
     // 颜色很浅（比如白色）时画廊换深色底，不然看不见
     const n = parseInt(state.color.slice(1), 16);
     gal.classList.toggle('dark', (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 200);
-    $('#count').textContent = '共 ' + ICN.ICONS.length + ' 个 icon × ' + ICN.STYLES.length + ' 种风格，当前列表 ' + list.length + ' 个';
+    const nIcons = ICN.ICONS.filter((i) => !i.ring).length;
+    $('#count').textContent = '共 ' + nIcons + ' 个 icon + ' + (ICN.ICONS.length - nIcons) + ' 个环绕模板 × ' + ICN.STYLES.length + ' 种风格，当前列表 ' + list.length + ' 个';
     renderBatchInfo();
   }
   function renderBatchInfo() {
@@ -115,7 +119,20 @@
     $('#bgColorRow').hidden = state.bg !== 'custom';
     $('#sw').value = so.sw;
     $('#swOut').textContent = so.sw;
-    $('#sealRow').hidden = so.frame !== 'seal';
+    const ring = icon.ring;
+    $('#sealRow').hidden = !!ring || so.frame !== 'seal';
+    $('#frameRow').hidden = $('#labelCheck').hidden = $('#labelTextRow').hidden = !!ring;
+    $('#ringRows').hidden = !ring;
+    $('#textTitle').textContent = ring ? '环绕文字' : '文字标签';
+    if (ring) {
+      const def = icon.def || {};
+      $('[data-set="ringTop"]').placeholder = def.top || '';
+      $('[data-set="ringBottom"]').placeholder = state.ringTop.trim() ? '' : def.bottom || '';
+      $('[data-set="ringMid"]').placeholder = def.mid || '';
+      $('#ringMidRow').hidden = ring !== 'center';
+      $('#ringIconRow').hidden = ring === 'center' || ring === 'split' || ring === 'split-border';
+      $('#ringIcon').options[0].textContent = '模板默认（' + ((byId(icon.center) || {}).en || '—') + '）';
+    }
     const lt = $('#labelText');
     if (document.activeElement !== lt) lt.value = state.labels[icon.id] || '';
     lt.placeholder = icon.en;
@@ -150,6 +167,10 @@
   $('#font').innerHTML = '<option value="auto">跟随风格</option>' + ICN.FONTS.map((f) => '<option value="' + f.id + '">' + f.name + '</option>').join('');
   $('#swatches').innerHTML = COLORS.map((c) => '<button class="swatch" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></button>').join('');
   $('#search').value = state.q;
+  $('#ringIcon').innerHTML = '<option value="">模板默认</option><option value="none">不要图标</option>' +
+    ICN.TYPES.filter((t) => t.id !== 'ring').map((t) => '<optgroup label="' + t.name + '">' +
+      ICN.ICONS.filter((i) => i.type === t.id).map((i) => '<option value="' + i.id + '">' + esc(i.en + '（' + i.zh + '）') + '</option>').join('') +
+      '</optgroup>').join('');
 
   // data-set 控件：值直接写进 state
   $$('[data-set]').forEach((el) => {
@@ -158,7 +179,7 @@
     el.addEventListener(el.tagName === 'SELECT' || type === 'bool' ? 'change' : 'input', () => {
       state[key] = type === 'bool' ? el.checked : type === 'num' ? +el.value : el.value;
       if (key === 'batchStyles') { renderBatchInfo(); save(); return; }
-      refresh(key === 'color' ? 'all' : 'panel');
+      refresh(key === 'color' || key === 'font' || key === 'upper' || key.indexOf('ring') === 0 ? 'all' : 'panel');
     });
   });
 

@@ -111,6 +111,7 @@
     { id: 'organ', name: '人体器官' },
     { id: 'form', name: '产品形态' },
     { id: 'use', name: '服用建议' },
+    { id: 'ring', name: '环绕文字' },
   ];
   ICN.GROUPS = {};
   // 复用已有 icon 的图形：ICN.ref('sleep', 'fig')

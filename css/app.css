@@ -89,6 +89,7 @@ button.mini { padding: 2px 7px; font-size: 12px; }
 .batch { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .batch button { margin-left: auto; }
 #batchHint { margin: 8px 0 0; }
+.ring-tip { margin: 0 0 8px; }
 
 /* 画廊 */
 .gallery {
