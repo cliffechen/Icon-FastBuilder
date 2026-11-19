@@ -13,6 +13,7 @@
     color: '#000000', label: true, font: 'auto', upper: 'auto', sealBottom: '',
     px: 1024, bg: 'white', bgColor: '#2f2f2f', pad: 6, square: true, previewBg: 'white', batchStyles: 'current',
     ringTop: '', ringBottom: '', ringMid: '', ringIcon: '', ringScale: 1,   // 环绕文字
+    boxTop: '', boxMain: '', boxSub: '', boxSmall: '', boxMid: '', boxIcon: '', boxFont: 'auto',   // 方框徽章
     perStyle: {},   // 风格 id -> { sw, frame, glyph }
     labels: {},     // icon id -> 自定义标签文字
   };
@@ -36,6 +37,7 @@
   }
 
   const byId = (id) => ICN.ICONS.find((i) => i.id === id);
+  const BOX_KEYS = ['boxTop', 'boxMain', 'boxSub', 'boxSmall', 'boxMid'];
   function styleOpt(styleId) {
     const st = ICN.getStyle(styleId), o = state.perStyle[styleId] || {};
     return { sw: o.sw || st.sw, frame: ICN.FRAMES[o.frame] ? o.frame : st.frame, glyph: o.glyph || st.glyph };
@@ -45,7 +47,8 @@
     const so = styleOpt(styleId);
     const o = { color: state.color, sw: so.sw, frame: so.frame, glyph: so.glyph, labelText: state.labels[icon.id] || '', sealBottom: state.sealBottom,
       ringTop: state.ringTop.trim(), ringBottom: state.ringBottom.trim(), ringMid: state.ringMid.trim(), ringIcon: state.ringIcon, ringScale: state.ringScale,
-      font: state.font, upper: state.upper === 'auto' ? 'auto' : state.upper === 'yes' };
+      boxTop: state.boxTop.trim(), boxMain: state.boxMain.trim(), boxSub: state.boxSub.trim(), boxSmall: state.boxSmall.trim(), boxMid: state.boxMid.trim(), boxIcon: state.boxIcon,
+      font: icon.box ? state.boxFont : state.font, upper: state.upper === 'auto' ? 'auto' : state.upper === 'yes' };
     if (!full) return Object.assign(o, { pad: 3 });
     return Object.assign(o, {
       label: state.label,
@@ -87,8 +90,8 @@
     // 颜色很浅（比如白色）时画廊换深色底，不然看不见
     const n = parseInt(state.color.slice(1), 16);
     gal.classList.toggle('dark', (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 200);
-    const nIcons = ICN.ICONS.filter((i) => !i.ring).length;
-    $('#count').textContent = '共 ' + nIcons + ' 个 icon + ' + (ICN.ICONS.length - nIcons) + ' 个环绕模板 × ' + ICN.STYLES.length + ' 种风格，当前列表 ' + list.length + ' 个';
+    const nRing = ICN.ICONS.filter((i) => i.ring).length, nBox = ICN.ICONS.filter((i) => i.box).length;
+    $('#count').textContent = '共 ' + (ICN.ICONS.length - nRing - nBox) + ' 个 icon + ' + nRing + ' 个环绕模板 + ' + nBox + ' 个方框徽章 × ' + ICN.STYLES.length + ' 种风格，当前列表 ' + list.length + ' 个';
     renderBatchInfo();
   }
   function renderBatchInfo() {
@@ -119,12 +122,24 @@
     $('#bgColorRow').hidden = state.bg !== 'custom';
     $('#sw').value = so.sw;
     $('#swOut').textContent = so.sw;
-    const ring = icon.ring;
-    $('#sealRow').hidden = !!ring || so.frame !== 'seal';
-    $('#frameRow').hidden = $('#labelCheck').hidden = $('#labelTextRow').hidden = !!ring;
+    const ring = icon.ring, box = !!icon.box, tpl = !!ring || box;
+    $('#sealRow').hidden = tpl || so.frame !== 'seal';
+    $('#frameRow').hidden = $('#labelCheck').hidden = $('#labelTextRow').hidden = tpl;
     $('#ringRows').hidden = !ring;
+    $('#boxRows').hidden = !box;
+    $('#fontRow').hidden = box;
     $('#ringScaleOut').textContent = Math.round(state.ringScale * 100) + '%';
-    $('#textTitle').textContent = ring ? '环绕文字' : '文字标签';
+    $('#textTitle').textContent = ring ? '环绕文字' : box ? '徽章文字' : '文字标签';
+    if (box) {
+      const def = icon.def || {}, user = BOX_KEYS.some((k) => state[k].trim());
+      $$('#boxRows [data-slot]').forEach((row) => {
+        const slot = row.dataset.slot;
+        row.hidden = icon.slots.indexOf(slot) < 0;
+        row.querySelector('textarea').placeholder = user ? '' : def[slot] || '';
+      });
+      $('#boxIconRow').hidden = !icon.usesIcon;
+      $('#boxIcon').options[0].textContent = '模板默认（' + ((byId(icon.icon) || {}).en || '无') + '）';
+    }
     if (ring) {
       const def = icon.def || {};
       $('[data-set="ringTop"]').placeholder = def.top || '';
@@ -165,11 +180,13 @@
   $('#typeTabs').innerHTML = ICN.TYPES.map((t) => '<button data-type="' + t.id + '">' + t.name + '</button>').join('');
   $('#styleTabs').innerHTML = ICN.STYLES.map((s) => '<button data-style="' + s.id + '">' + s.name + '</button>').join('');
   $('#frame').innerHTML = Object.keys(ICN.FRAMES).map((id) => '<option value="' + id + '">' + ICN.FRAMES[id].name + '</option>').join('');
-  $('#font').innerHTML = '<option value="auto">跟随风格</option>' + ICN.FONTS.map((f) => '<option value="' + f.id + '">' + f.name + '</option>').join('');
+  const fontOpts = ICN.FONTS.map((f) => '<option value="' + f.id + '">' + f.name + '</option>').join('');
+  $('#font').innerHTML = '<option value="auto">跟随风格</option>' + fontOpts;
+  $('#boxFont').innerHTML = '<option value="auto">模板默认（粗体 + 窄体混排）</option>' + fontOpts;
   $('#swatches').innerHTML = COLORS.map((c) => '<button class="swatch" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></button>').join('');
   $('#search').value = state.q;
-  $('#ringIcon').innerHTML = '<option value="">模板默认</option><option value="none">不要图标</option>' +
-    ICN.TYPES.filter((t) => t.id !== 'ring').map((t) => '<optgroup label="' + t.name + '">' +
+  $('#ringIcon').innerHTML = $('#boxIcon').innerHTML = '<option value="">模板默认</option><option value="none">不要图标</option>' +
+    ICN.TYPES.filter((t) => t.id !== 'ring' && t.id !== 'box').map((t) => '<optgroup label="' + t.name + '">' +
       ICN.ICONS.filter((i) => i.type === t.id).map((i) => '<option value="' + i.id + '">' + esc(i.en + '（' + i.zh + '）') + '</option>').join('') +
       '</optgroup>').join('');
 
@@ -180,7 +197,7 @@
     el.addEventListener(el.tagName === 'SELECT' || type === 'bool' ? 'change' : 'input', () => {
       state[key] = type === 'bool' ? el.checked : type === 'num' ? +el.value : el.value;
       if (key === 'batchStyles') { renderBatchInfo(); save(); return; }
-      refresh(key === 'color' || key === 'font' || key === 'upper' || key.indexOf('ring') === 0 ? 'all' : 'panel');
+      refresh(key === 'color' || key === 'font' || key === 'upper' || key.indexOf('ring') === 0 || key.indexOf('box') === 0 ? 'all' : 'panel');
     });
   });
 

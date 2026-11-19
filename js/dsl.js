@@ -97,11 +97,11 @@
     return g.p('M' + n(cx + r * Math.cos(A)) + ' ' + n(cy + r * Math.sin(A)) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' +
       n(cx + r * Math.cos(B)) + ' ' + n(cy + r * Math.sin(B)));
   };
-  // 实心文字，(cx,cy) 是大写字母的视觉中心
+  // 实心文字，(cx,cy) 是大写字母的视觉中心；data-t：只填色不描边，粗线风格里字也不会糊
   g.txt = (s, cx, cy, size, fontId) => {
     const font = ICN.getFont(fontId || 'archivo-narrow-700');
     const w = ICN.measure(font, s, size, 0.02);
-    return g.pf(ICN.textPath(font, s, cx - w / 2, cy + (ICN.capHeight(font) * size) / 2, size, 0.02));
+    return '<path data-t d="' + ICN.textPath(font, s, cx - w / 2, cy + (ICN.capHeight(font) * size) / 2, size, 0.02) + '"/>';
   };
 
   // icon 大类（顶栏的切换按钮）
@@ -111,7 +111,12 @@
     { id: 'organ', name: '人体器官' },
     { id: 'form', name: '产品形态' },
     { id: 'use', name: '服用建议' },
+    { id: 'adv', name: '产品优势' },
+    { id: 'ingr', name: '成分原料' },
+    { id: 'life', name: '人群场景' },
+    { id: 'wire', name: '线框几何' },
     { id: 'ring', name: '环绕文字' },
+    { id: 'box', name: '方框徽章' },
   ];
   ICN.GROUPS = {};
   // 复用已有 icon 的图形：ICN.ref('sleep', 'fig')

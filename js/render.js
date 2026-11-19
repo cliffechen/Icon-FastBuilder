@@ -27,12 +27,14 @@
     seal: { name: '双环印章（带环形字）', scale: 0.7, slash: 0, cy: 32 },
     shield: { name: '盾形', scale: 0.78, slash: 21, cy: 29.5 },
     square: { name: '圆角方框', scale: 0.95, slash: 26, cy: 32 },
+    card: { name: '卡片（描边）', card: 'line' },
+    cardFill: { name: '卡片（实心反白）', card: 'fill' },
   };
 
   function glyph(markup, paint, sw, st, cy, scale) {
     return '<g transform="translate(' + f(32 - 24 * scale) + ' ' + f(cy - 24 * scale) + ') scale(' + scale + ')" fill="none" stroke="' + paint +
       '" stroke-width="' + f(sw) + '" stroke-linecap="' + st.cap + '" stroke-linejoin="' + st.join + '">' +
-      markup.replace(/data-f/g, 'fill="' + paint + '" stroke-width="' + f(Math.max(0, sw - 1.5)) + '"') + '</g>';
+      markup.replace(/data-f/g, 'fill="' + paint + '" stroke-width="' + f(Math.max(0, sw - 1.5)) + '"').replace(/data-t/g, 'fill="' + paint + '" stroke="none"') + '</g>';
   }
   function slashD(cy, half) {
     const d = half / Math.SQRT2;
@@ -112,13 +114,14 @@
 
   // ---------- 环绕文字 ----------
   // 中心图形（可带“不含”斜线）；knock=true 时画成黑色，供 mask 镂空
-  function centerGlyph(icon, st, o, scale, paint, knock) {
+  function centerGlyph(icon, st, o, scale, paint, knock, cy) {
     if (!icon) return '';
+    if (cy == null) cy = 32;
     const markup = icon[o.glyph === 'fig' || o.glyph === 'abs' ? o.glyph : st.glyph] || icon.fig || '';
     const sw = o.sw || st.sw, gsw = sw * scale;
-    const gl = glyph(markup, paint, sw, st, 32, scale);
+    const gl = glyph(markup, paint, sw, st, cy, scale);
     if (!icon.no) return gl;
-    const sd = slashD(32, 22.3 * scale);
+    const sd = slashD(cy, 22.3 * scale);
     const gapW = gsw + 2 * Math.max(1.4, gsw * 0.45);
     if (knock) return gl + stroke(sd, '#fff', gapW, 'butt') + stroke(sd, '#000', gsw, st.cap);
     const id = 'm' + ++uid;
@@ -204,7 +207,7 @@
         out += '<path fill="' + paint + '" d="' + ICN.textPath(font, mid, 32 - w / 2, 32 + (capK * ms) / 2, ms, 0.02) + '"/>';
       }
     } else if (!split) {
-      const icon = o.ringIcon === 'none' ? null : ICN.ICONS.find((i) => i.id === (o.ringIcon || tpl.center) && !i.ring);
+      const icon = o.ringIcon === 'none' ? null : ICN.ICONS.find((i) => i.id === (o.ringIcon || tpl.center) && !i.ring && !i.box);
       const scale = ({ icon: 0.72, border: 0.66, double: 0.54, full: 0.6, disc: 0.64 }[L] || 0.66) * room;
       out += centerGlyph(icon, st, o, scale, paint, L === 'disc');
     }
@@ -214,6 +217,179 @@
       return '<mask id="' + id + '"' + MASK_BOX + '>' + WHITE + out + '</mask><circle cx="32" cy="32" r="32" fill="' + (o.color || '#000000') + '" mask="url(#' + id + ')"/>';
     }
     return out;
+  }
+
+  // ---------- 方框徽章 ----------
+  // 把文字分成 1..maxLines 行，挑能用最大字号的那种（大不了多少时少分行）。用户手动换行就照用户的
+  function fitLines(font, text, maxW, size, maxLines, ls) {
+    const manual = text.split('\n').map((s) => s.trim()).filter(Boolean);
+    const m = (t) => ICN.measure(font, t, size, ls);
+    const cands = [];
+    if (manual.length > 1) cands.push(manual);
+    else {
+      const words = (manual[0] || '').split(/\s+/).filter(Boolean);
+      const split = (from, n) => {          // words[from..] 分成 n 行，最长行最短
+        if (n === 1) return { lines: [words.slice(from).join(' ')], w: m(words.slice(from).join(' ')) };
+        let best = null;
+        for (let i = from + 1; i <= words.length - n + 1; i++) {
+          const head = words.slice(from, i).join(' '), rest = split(i, n - 1);
+          const w = Math.max(m(head), rest.w);
+          if (!best || w < best.w) best = { lines: [head].concat(rest.lines), w: w };
+        }
+        return best;
+      };
+      for (let n = 1; n <= Math.min(maxLines, words.length); n++) cands.push(split(0, n).lines);
+    }
+    let best = null;
+    cands.forEach((lines) => {
+      const w = Math.max.apply(null, lines.map(m));
+      const sz = w > maxW ? (size * maxW) / w : size;
+      if (!best || sz > best.size * 1.04) best = { lines: lines, size: sz };
+    });
+    return best;
+  }
+  // 圆角矩形，上下两组圆角可以不同
+  function rrect(x, y, w, h, rt, rb) {
+    const A = (r, ex, ey) => (r ? 'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(ex) + ' ' + f(ey) : '');
+    return 'M' + f(x + rt) + ' ' + f(y) + 'H' + f(x + w - rt) + A(rt, x + w, y + rt) + 'V' + f(y + h - rb) + A(rb, x + w - rb, y + h) +
+      'H' + f(x + rb) + A(rb, x, y + h - rb) + 'V' + f(y + rt) + A(rt, x + rt, y) + 'Z';
+  }
+
+  // o: boxTop / boxMain / boxSub / boxSmall / boxMid / boxIcon（'' = 模板默认，'none' = 不要图标）
+  function drawBox(tpl, st, o) {
+    const B = tpl.box, def = tpl.def || {}, W = B.w || 54;
+    const color = o.color || '#000000';
+    const lw = Math.max(0.6, Math.min(3.5, (o.sw || st.sw) * 0.75));
+    const r = (B.r || 0) * (st.id === 'round' ? 1.5 : 1);
+    const dg = lw + 1.2, dw = Math.max(0.5, lw * 0.6);     // 双线框：内框离外框的距离、内框线宽
+    const inset = lw * 0.4 + (B.shape === 'double' ? dg + dw : 0);
+    const PX = (B.shape === 'double' ? 3 : 4.4) + lw * 0.3 + inset;     // 文字离左右边框的距离
+    const KEYS = { top: 'boxTop', main: 'boxMain', sub: 'boxSub', small: 'boxSmall', mid: 'boxMid' };
+    const user = Object.keys(KEYS).some((k) => o[KEYS[k]]);
+    const val = (slot) => ((user ? o[KEYS[slot]] : def[slot]) || '').trim();
+    const iconId = o.boxIcon === 'none' ? null : o.boxIcon || tpl.icon;
+    const icon = iconId ? ICN.ICONS.find((i) => i.id === iconId && !i.ring && !i.box) : null;
+    const solid = B.shape === 'solid';
+    let ink = '', holes = '', fills = '', y = (B.pt || 0) + inset;
+    const put = (svg, knock) => { if (knock) holes += svg; else ink += svg; };
+    const paintOf = (knock) => (knock ? '#000' : color);
+    const shiftX = (svg) => (W === 64 ? svg : '<g transform="translate(' + f(W / 2 - 32) + ' 0)">' + svg + '</g>');
+
+    // 排一段文字，cx/maxW 决定水平位置；返回 { h, draw(y) }
+    function textBox(b, s, maxW) {
+      const font = ICN.getFont(o.font && o.font !== 'auto' ? o.font : b.font);
+      const up = o.upper === true ? true : o.upper === false ? false : !!b.up;
+      if (up) s = s.toUpperCase();
+      const ls = b.ls || 0;
+      let fit = fitLines(font, s, maxW, b.size, b.lines || 2, ls);
+      if (fit.size < b.size * 0.75) fit = fitLines(font, s, maxW, b.size, (b.lines || 2) + 2, ls);   // 字太长缩得太小时，允许多分两行
+      const sz = fit.size, cap = ICN.capHeight(font) * sz;
+      const lower = /[a-z]/.test(s);
+      const pitch = lower ? sz * 1.16 : cap + sz * (b.lead == null ? 0.3 : b.lead);
+      const desc = lower && /[gjpqy,]/.test(fit.lines[fit.lines.length - 1]) ? sz * 0.22 : 0;
+      return {
+        h: cap + (fit.lines.length - 1) * pitch + desc,
+        draw: (y0, knock) => {
+          let d = '';
+          fit.lines.forEach((t, i) => { d += ICN.textPath(font, t, W / 2 - ICN.measure(font, t, sz, ls) / 2, y0 + cap + i * pitch, sz, ls); });
+          put('<path fill="' + paintOf(knock) + '" d="' + d + '"/>', knock);
+        },
+      };
+    }
+    function layout(blocks, knock) {
+      blocks.forEach((b) => {
+        if (b.t === 'text') {
+          const s = val(b.slot);
+          if (!s) return;
+          y += b.mt || 0;
+          const tb = textBox(b, s, W - 2 * PX);
+          tb.draw(y, knock);
+          y += tb.h;
+        } else if (b.t === 'rule') {
+          y += b.mt || 0;
+          const x0 = b.full ? 0 : b.w ? W / 2 - b.w / 2 : PX, x1 = W - x0;
+          const rw = b.w ? Math.min(lw, 2) : lw;
+          put('<path d="M' + f(x0) + ' ' + f(y + rw / 2) + 'H' + f(x1) + '" stroke="' + paintOf(knock) + '" stroke-width="' + f(rw) + '"/>', knock);
+          y += rw;
+        } else if (b.t === 'icon') {
+          if (!icon) return;
+          y += b.mt || 0;
+          put(shiftX(centerGlyph(icon, st, o, b.d / 36, paintOf(knock), knock, y + b.d / 2)), knock);
+          y += b.d;
+        } else if (b.t === 'circle') {
+          y += b.mt || 0;
+          const cy = y + b.d / 2, rr = b.d / 2 - lw / 2;
+          put('<circle cx="' + f(W / 2) + '" cy="' + f(cy) + '" r="' + f(rr) + '" fill="none" stroke="' + paintOf(knock) + '" stroke-width="' + f(lw) + '"/>', knock);
+          const s = val(b.slot);
+          if (s) {
+            const tb = textBox(b, s, b.d * 0.7);
+            tb.draw(cy - tb.h / 2, knock);
+          } else if (icon) put(shiftX(centerGlyph(icon, st, o, (b.d * 0.6) / 36, paintOf(knock), knock, cy)), knock);
+          y += b.d;
+        } else if (b.t === 'fill') {
+          const y0 = y;
+          y += b.pt || 0;
+          layout(b.blocks, true);
+          y += b.pb || 0;
+          fills += '<path d="' + rrect(0, y0, W, y - y0, y0 < 0.01 ? r : b.rb || 0, b.rb || 0) + '"/>';
+        }
+      });
+    }
+    layout(B.blocks, solid);
+    const H = Math.max(24, y + (B.pb || 0) + inset);
+    if (solid) fills = '<path d="' + rrect(0, 0, W, H, r, r) + '"/>' + fills;
+    else {
+      const line = ' fill="none" stroke="' + color + '" stroke-width="' + f(lw) + '"';
+      const ri = Math.max(0, r - lw / 2);
+      ink += '<path d="' + rrect(lw / 2, lw / 2, W - lw, H - lw, ri, ri) + '"' + line + '/>';
+      if (B.shape === 'double') {
+        ink += '<path d="' + rrect(dg + dw / 2, dg + dw / 2, W - 2 * dg - dw, H - 2 * dg - dw, Math.max(0, r - dg), Math.max(0, r - dg)) +
+          '" fill="none" stroke="' + color + '" stroke-width="' + f(dw) + '"/>';
+      }
+    }
+    let out = '';
+    if (fills) {
+      const id = 'm' + ++uid;
+      out += '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="-8" y="-8" width="80" height="' + f(H + 16) + '">' +
+        '<rect x="-8" y="-8" width="80" height="' + f(H + 16) + '" fill="#fff"/>' + holes + '</mask>' +
+        '<g fill="' + color + '" mask="url(#' + id + ')">' + fills + '</g>';
+    }
+    return { svg: out + ink, w: W, h: H };
+  }
+
+  // ---------- 卡片：图标在左上，大写文字在左下（文字里用 | 手动换行） ----------
+  function drawCard(icon, st, o, mode) {
+    const color = o.color || '#000000';
+    const sw = o.sw || st.sw;
+    const lw = Math.max(0.5, Math.min(sw * 0.55, 2.6));
+    const W = 96, PX = 7.5, r = 5.5, S = 0.5;               // S: 图标缩放（48 网格 → 24 宽）
+    const font = ICN.getFont(o.font && o.font !== 'auto' ? o.font : st.font === 'inter-700' ? 'inter-700' : 'inter-400');
+    const upper = o.upper == null || o.upper === 'auto' ? true : o.upper;
+    let text = o.labelText || icon.en;
+    if (upper) text = text.toUpperCase();
+    let size = 7.4;
+    const ls = upper ? 0.02 : 0, maxW = W - PX * 2;
+    let lines = text.indexOf('|') >= 0 ? text.split('|').map((t) => t.trim()).filter(Boolean) : wrap(font, text, size, ls, maxW);
+    if (lines.length > 3) { size = 6.2; lines = wrap(font, text.replace(/\|/g, ' '), size, ls, maxW); }
+    const widest = Math.max.apply(null, lines.map((t) => ICN.measure(font, t, size, ls)).concat(1));
+    if (widest > maxW) size *= maxW / widest;
+    const cap = ICN.capHeight(font) * size, lh = size * 1.2;
+    const textH = cap + (lines.length - 1) * lh;
+    const H = Math.max(PX + 24 + 14 + cap + lh + PX, PX + 24 + 14 + textH + PX);   // 一行和两行的卡片一样高
+    const ink = mode === 'fill' ? '#000' : color;
+    // 图标：先按 64 区居中画，再平移到左上角
+    const art = '<g transform="translate(' + f(PX + 12 - 32) + ' ' + f(PX + 12 - 32) + ')">' +
+      centerGlyph(icon, st, o, S, ink, mode === 'fill', 32) + '</g>';
+    let d = '';
+    lines.forEach((t, i) => { d += ICN.textPath(font, t, PX, H - PX - textH + cap + i * lh, size, ls); });
+    const txt = '<path d="' + d + '" fill="' + ink + '"/>';
+    if (mode === 'fill') {
+      const id = 'm' + ++uid;
+      return { w: W, h: H, svg: '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="-8" y="-8" width="' + (W + 16) + '" height="' + f(H + 16) + '">' +
+        '<rect x="-8" y="-8" width="' + (W + 16) + '" height="' + f(H + 16) + '" fill="#fff"/>' + art + txt + '</mask>' +
+        '<path d="' + rrect(0, 0, W, H, r + lw / 2, r + lw / 2) + '" fill="' + color + '" mask="url(#' + id + ')"/>' };
+    }
+    return { w: W, h: H, svg: '<path d="' + rrect(lw / 2, lw / 2, W - lw, H - lw, r, r) + '" fill="none" stroke="' + color + '" stroke-width="' + f(lw) + '"/>' + art + txt };
   }
 
   function wrap(font, text, size, ls, maxW) {
@@ -234,10 +410,17 @@
     const st = ICN.getStyle(styleId);
     const color = o.color || '#000000';
     const pad = o.pad == null ? 6 : o.pad;
-    let body = icon.ring ? drawRing(icon, st, o) : drawArt(icon, st, o);
-    let contentW = 64, contentH = 64, labelSvg = '';
+    let body, contentW = 64, contentH = 64, labelSvg = '';
+    if (icon.box) {
+      const b = drawBox(icon, st, o);
+      body = b.svg; contentW = b.w; contentH = b.h;
+    } else if (!icon.ring && ICN.FRAMES[o.frame] && ICN.FRAMES[o.frame].card) {
+      const b = drawCard(icon, st, o, ICN.FRAMES[o.frame].card);
+      body = b.svg; contentW = b.w; contentH = b.h;
+    } else body = icon.ring ? drawRing(icon, st, o) : drawArt(icon, st, o);
+    const flat = icon.box || (!icon.ring && ICN.FRAMES[o.frame] && ICN.FRAMES[o.frame].card);
 
-    if (o.label && !icon.ring) {
+    if (o.label && !icon.ring && !flat) {
       const font = ICN.getFont(o.font && o.font !== 'auto' ? o.font : st.font);
       const upper = o.upper == null || o.upper === 'auto' ? st.upper : o.upper;
       let text = o.labelText || icon.en;
@@ -262,7 +445,7 @@
     const svg = '<svg xmlns="http://www.w3.org/2000/svg"' + (k ? ' width="' + Math.round(W * k) + '" height="' + Math.round(H * k) + '"' : '') +
       ' viewBox="0 0 ' + f(W) + ' ' + f(H) + '">' +
       (o.bg ? '<rect width="' + f(W) + '" height="' + f(H) + '" fill="' + o.bg + '"/>' : '') +
-      '<g transform="translate(' + f(ox) + ' ' + f(oy) + ')"><g transform="translate(' + f((contentW - 64) / 2) + ' 0)">' + body + '</g>' + labelSvg + '</g></svg>';
+      '<g transform="translate(' + f(ox) + ' ' + f(oy) + ')"><g transform="translate(' + f(flat ? 0 : (contentW - 64) / 2) + ' 0)">' + body + '</g>' + labelSvg + '</g></svg>';
     return { svg: svg, w: W, h: H, pxW: Math.round(W * k), pxH: Math.round(H * k) };
   };
 })();

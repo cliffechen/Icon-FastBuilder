@@ -79,7 +79,7 @@
         <h2 id="textTitle">文字标签</h2>
         <label class="check" id="labelCheck"><input type="checkbox" data-set="label" data-type="bool">画进图里</label>
       </div>
-      <label id="labelTextRow">标签文字（只改当前 icon，留空 = 用默认英文名）<input id="labelText"></label>
+      <label id="labelTextRow">标签文字（只改当前 icon，留空 = 用默认英文名；卡片外框里用 | 手动换行）<input id="labelText"></label>
       <div id="ringRows">
         <p class="hint ring-tip">填了上圈或下圈，所有环绕模板都换成你的文字；两个都空 = 显示模板示例</p>
         <label>上圈文字<input data-set="ringTop" spellcheck="false"></label>
@@ -91,8 +91,18 @@
         <label id="ringMidRow">中心大字<input data-set="ringMid" spellcheck="false"></label>
         <label id="ringIconRow">中心图标（可选库里任意 icon）<select data-set="ringIcon" id="ringIcon"></select></label>
       </div>
+      <div id="boxRows">
+        <p class="hint ring-tip">填了任意一格，所有方框模板都换成你的文字（空着的格子不显示）；全空 = 显示模板示例。回车可以手动换行，不换行会自动分行</p>
+        <label data-slot="top">上方文字<textarea data-set="boxTop" rows="2" spellcheck="false"></textarea></label>
+        <label data-slot="main">主文字（大字）<textarea data-set="boxMain" rows="2" spellcheck="false"></textarea></label>
+        <label data-slot="sub">副文字<textarea data-set="boxSub" rows="2" spellcheck="false"></textarea></label>
+        <label data-slot="small">底部小字<textarea data-set="boxSmall" rows="2" spellcheck="false"></textarea></label>
+        <label data-slot="mid">圆圈里的文字（留空 = 放图标）<textarea data-set="boxMid" rows="2" spellcheck="false"></textarea></label>
+        <label>徽章字体<select data-set="boxFont" id="boxFont"></select></label>
+        <label id="boxIconRow">图标（可选库里任意 icon）<select data-set="boxIcon" id="boxIcon"></select></label>
+      </div>
       <div class="grid2">
-        <label>字体
+        <label id="fontRow">字体
           <select data-set="font" id="font"></select>
         </label>
         <label>大小写
@@ -164,7 +174,14 @@
 <script src="js/icons-organ.js"></script>
 <script src="js/icons-form.js"></script>
 <script src="js/icons-use.js"></script>
+<script src="js/icons-adv.js"></script>
+<script src="js/icons-ingr.js"></script>
+<script src="js/icons-life.js"></script>
+<script src="js/icons-ext.js"></script>
+<script src="js/icons-ext2.js"></script>
 <script src="js/icons-ring.js"></script>
+<script src="js/icons-wire.js"></script>
+<script src="js/icons-box.js"></script>
 <script src="js/render.js"></script>
 <script src="js/zip.js"></script>
 <script src="js/export.js"></script>
