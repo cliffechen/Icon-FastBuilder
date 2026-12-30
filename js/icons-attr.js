@@ -121,8 +121,8 @@
 
     // ---------- 品质与认证 ----------
     { id: 'gmp-certified', g: 'quality', en: 'GMP Certified', zh: 'GMP 认证工厂', k: 'cgmp facility',
-      fig: txt('GMP', 24, 24, 15) + l(11, 12.5, 37, 12.5) + l(11, 35.5, 37, 35.5),
-      abs: rc(8, 8, 32, 32) + p('M15 24L21.5 31L33 16') },
+      fig: shield(24, 24, 1.05) + txt('GMP', 24, 21.5, 10.5) + S.check(24, 31.5, 0.5),
+      abs: rc(6, 11, 36, 26, 5) + txt('GMP', 24, 24, 15) },
     { id: 'third-party-tested', g: 'quality', en: '3rd Party Tested', zh: '第三方检测', k: 'third party lab',
       fig: rc(10, 9, 28, 33, 3.5) + rc(17.5, 5.5, 13, 7, 2.5) + S.check(24, 26, 1),
       abs: c(24, 11, 5) + c(10, 35, 5) + c(38, 35, 5) + l(21.5, 15.3, 12.5, 30.7) + l(26.5, 15.3, 35.5, 30.7) + l(15, 35, 33, 35) },

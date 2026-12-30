@@ -1,6 +1,6 @@
 # Icon FastBuilder
 
-保健品图片用的 icon 库工作台：707 个原创矢量 icon + 8 个环绕文字模板 + 9 个方框徽章模板 × 5 种风格，可换色，导出白底 PNG 粘贴到 Canva。
+保健品图片用的 icon 库工作台：708 个原创矢量 icon + 8 个环绕文字模板 + 9 个方框徽章模板 × 5 种风格，可换色，导出白底 PNG 粘贴到 Canva。
 
 ## 使用
 用 Chrome 或 Edge 双击打开 `index.html`（无需安装、无需联网）。
@@ -11,7 +11,7 @@
 - **人体器官（53 个）**：内脏、骨骼肌肉、头面与感官、皮肤毛发、生殖泌尿、血液与细胞，标签为 “Heart Health”“Bone Health” 这类
 - **产品形态（66 个）**：软胶囊（含 MCT 油 / 橄榄油 / 植物 / 鱼明胶 / 肠溶…）、硬胶囊（素食 / 明胶 / 延迟释放 / 液体填充…）、其他剂型（软咀嚼、口溶膜、口服液、茶包、透皮贴…）、工艺与特性、包装
 - **服用建议（65 个）**：冲调方式、服用方式、时间与频次、储存与注意、步骤序号（1–6）
-- **产品优势（58 个）**：配方优势（Clinically Dosed、Full Spectrum、Chelated…）、体验与效果（Fast Results、No Jitters、Great Taste…）、品质与信赖（Small Batch、Traceable Sourcing、5-Star Rated…）、价值与便利（Best Value、Value Size、Subscribe & Save…）
+- **产品优势（59 个）**：配方优势（Clinically Dosed、Full Spectrum、Chelated…）、体验与效果（Fast Results、No Jitters、Great Taste…）、品质与信赖（Small Batch、Traceable Sourcing、Globally Sourced Ingredients、5-Star Rated…）、价值与便利（Best Value、Value Size、Subscribe & Save…）
 - **成分原料（86 个）**：维生素（A、B 族、C、D3、E、K2…）、矿物质（元素周期表样式）、草本与菌菇（南非醉茄、姜黄、猴头菇、灵芝…）、果蔬与食材（甜菜根、蔓越莓、可可、蜂蜜…）、营养素与原料（乳清蛋白、鱼油、Omega-3、肌酸、益生菌、CoQ10…）
 - **人群场景（50 个）**：人群（女性、男性、全家、孕妈、50+、宠物…）、运动（跑步、骑行、瑜伽、举重…）、日常场景（上班族、看屏幕、通勤、夜班、睡前…）、季节与环境（四季、花粉季、倒时差、高海拔）
 - **线框几何（48 个）**：细线 3D 线框体，偏品牌 / 科技感的抽象 logo——球体（平衡、全球甄选、高吸收、细胞健康…）、层叠与柱体（多层配方、缓释、双相释放…）、环与螺旋（能量循环、长效、精准靶向…）、多面体与晶体（纯净、稳定配方、全谱…）、曲面与波纹（舒缓、自然节律…）；配 “卡片” 外框就是图标在左上、两行大写字在左下的卡片样式

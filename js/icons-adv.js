@@ -2,7 +2,7 @@
 // 和属性标识（Non-GMO、High Potency…）、产品形态（Fast Acting、Liposomal…）里已有的不重复。
 (function () {
   const ICN = window.ICN;
-  const { c, dot, p, l, el, rc, rot, leaf, drop, heart, shield, poly, hex, star, spark, rays, arrow, arc, txt } = ICN.g;
+  const { c, dot, p, pf, l, el, rc, rot, leaf, drop, heart, shield, poly, hex, star, spark, rays, arrow, arc, txt } = ICN.g;
   const S = ICN.shapes;
 
   ICN.GROUPS.adv = [
@@ -118,9 +118,12 @@
     { id: 'freshness-sealed', g: 'trust', en: 'Freshness Sealed', zh: '锁鲜密封', k: 'fresh 新鲜 seal 密封 jar',
       fig: rc(10, 16, 28, 26, 4) + rc(13, 7, 22, 9, 2) + leaf(18, 36, 30, 23, 0.45),
       abs: rc(10, 17, 28, 25, 5) + l(14, 9, 34, 9) },
-    { id: 'traceable-sourcing', g: 'trust', en: 'Traceable Sourcing', zh: '原料可溯源', k: 'traceable 溯源 origin 产地 pin',
-      fig: p('M24 42C18 34 11 27 11 19A13 13 0 0 1 37 19C37 27 30 34 24 42Z') + leaf(19.5, 24, 28.5, 14.5, 0.5),
-      abs: c(24, 17, 11) + dot(24, 17, 3.5) + l(24, 28, 24, 42) },
+    { id: 'traceable-sourcing', g: 'trust', en: 'Traceable Sourcing', zh: '原料可溯源', k: 'traceable 溯源 origin 产地 navigation 导航 arrow 箭头',
+      fig: p('M39 9L8 22.5L23 25L25.5 40Z') + l(39, 9, 23, 25),
+      abs: p('M39 9L8 22.5L23 25L25.5 40Z') + pf('M39 9L23 25L25.5 40Z') },
+    { id: 'global-sourcing', g: 'trust', en: 'Globally Sourced Ingredients', zh: '成分全球采购', k: 'global 全球 sourcing 采购 world 地球 import 进口 ingredient 成分',
+      fig: c(24, 27, 12) + el(24, 27, 5, 12) + l(12, 27, 36, 27) + p('M13.6 21Q24 23.5 34.4 21') + p('M13.6 33Q24 30.5 34.4 33') + arcArrow(24, 27, 17.5, 200, 335, 4),
+      abs: c(24, 27, 12) + el(24, 27, 5, 12) + l(12, 27, 36, 27) + arcArrow(24, 27, 17, 200, 335, 4.5) },
     { id: 'wild-caught', g: 'trust', en: 'Wild-Caught', zh: '野生捕捞', k: 'wild 野生 fish 鱼 ocean 海洋',
       fig: FISH(22, 16, 1) + p('M6 32Q10.5 28 15 32T24 32T33 32T42 32') + p('M6 39Q10.5 35 15 39T24 39T33 39T42 39'),
       abs: p('M6 20Q15 11 24 20T42 20') + p('M6 33Q15 24 24 33T42 33') },
