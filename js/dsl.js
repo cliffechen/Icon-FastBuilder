@@ -115,6 +115,7 @@
     { id: 'ingr', name: '成分原料' },
     { id: 'life', name: '人群场景' },
     { id: 'wire', name: '线框几何' },
+    { id: 'circ', name: '圆圈符号' },
     { id: 'ring', name: '环绕文字' },
     { id: 'box', name: '方框徽章' },
   ];

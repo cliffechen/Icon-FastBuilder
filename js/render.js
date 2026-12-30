@@ -48,7 +48,8 @@
 
   // 64×64 图形区
   function drawArt(icon, st, o) {
-    const frameId = ICN.FRAMES[o.frame] ? o.frame : st.frame;
+    let frameId = ICN.FRAMES[o.frame] ? o.frame : st.frame;
+    if (icon.own && frameId === 'ring') frameId = 'none';   // 图形自带圆圈：不再套一层细圆环
     const fr = ICN.FRAMES[frameId];
     const sw = o.sw || st.sw;
     const color = o.color || '#000000';
